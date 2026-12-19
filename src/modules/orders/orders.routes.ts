@@ -26,32 +26,32 @@ export const ordersRouter = Router();
 ordersRouter.use(requireAuth);
 
 ordersRouter.post("/", validate({ body: createOrderInput }), async (req, res) => {
-  ok(res, await createOrder(req.user!._id.toHexString(), req.body as never), 201);
+  ok(res, await createOrder((req as any).user!._id.toHexString(), req.body as never), 201);
 });
 
 ordersRouter.get("/mine", validate({ query: listQuery }), async (req, res) => {
-  ok(res, await listMyOrders(req.user!._id.toHexString(), "buyer", req.query as never));
+  ok(res, await listMyOrders((req as any).user!._id.toHexString(), "buyer", req.query as never));
 });
 
 ordersRouter.get("/:id", validate({ params: objectIdParam }), async (req, res) => {
-  ok(res, await getOrderDetail(req.user!, req.params.id as string));
+  ok(res, await getOrderDetail((req as any).user!, req.params.id as string));
 });
 
 ordersRouter.patch("/:id/cancel", validate({ params: objectIdParam }), async (req, res) => {
-  ok(res, await cancelOrder(req.user!, req.params.id as string));
+  ok(res, await cancelOrder((req as any).user!, req.params.id as string));
 });
 
 ordersRouter.patch("/:id/delivered", validate({ params: objectIdParam }), async (req, res) => {
-  ok(res, await markDelivered(req.user!, req.params.id as string));
+  ok(res, await markDelivered((req as any).user!, req.params.id as string));
 });
 
 ordersRouter.post("/:id/refund-request", validate({ params: objectIdParam, body: refundRequestInput }), async (req, res) => {
   const body = req.body as { reason: string };
-  ok(res, await requestRefund(req.user!, req.params.id as string, body.reason));
+  ok(res, await requestRefund((req as any).user!, req.params.id as string, body.reason));
 });
 
 ordersRouter.get("/:id/receipt", validate({ params: objectIdParam }), async (req, res) => {
-  const order = await getOrderForUser(req.user!, req.params.id as string);
+  const order = await getOrderForUser((req as any).user!, req.params.id as string);
   if (order.paymentStatus !== "paid") throw conflict("NOT_PAID", "Receipts are available for paid orders only");
   const db = await getDb();
   const payment = await collections(db).payments.findOne({
@@ -70,11 +70,11 @@ export const sellerSalesRouter = Router();
 sellerSalesRouter.use(requireAuth, requireApprovedSeller);
 
 sellerSalesRouter.get("/", validate({ query: listQuery }), async (req, res) => {
-  ok(res, await listMyOrders(req.user!._id.toHexString(), "seller", req.query as never));
+  ok(res, await listMyOrders((req as any).user!._id.toHexString(), "seller", req.query as never));
 });
 
 sellerSalesRouter.patch("/:id/ship", validate({ params: objectIdParam }), async (req, res) => {
-  ok(res, await markShipped(req.user!._id.toHexString(), req.params.id as string));
+  ok(res, await markShipped((req as any).user!._id.toHexString(), req.params.id as string));
 });
 
 sellerSalesRouter.patch("/:id/delivered", validate({ params: objectIdParam }), async (req, res) => {
@@ -82,6 +82,7 @@ sellerSalesRouter.patch("/:id/delivered", validate({ params: objectIdParam }), a
   const db = await getDb();
   const order = await collections(db).orders.findOne({ _id: toObjectId(orderId) });
   if (!order) throw conflict("NOT_FOUND", "Order not found");
-  if (order.sellerId !== req.user!._id.toHexString()) throw forbidden("NOT_YOUR_SALE", "Only the seller of this order can mark it delivered");
-  ok(res, await markDelivered(req.user!, orderId));
+  if (order.sellerId !== (req as any).user!._id.toHexString()) throw forbidden("NOT_YOUR_SALE", "Only the seller of this order can mark it delivered");
+  ok(res, await markDelivered((req as any).user!, orderId));
 });
+

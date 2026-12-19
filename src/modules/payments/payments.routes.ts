@@ -18,7 +18,7 @@ paymentsRouter.use(requireAuth, paymentLimiter);
 
 paymentsRouter.post("/checkout-session", validate({ body: checkoutSessionInput }), async (req, res) => {
   const body = req.body as { orderId: string };
-  ok(res, await createCheckoutSession(req.user!._id.toHexString(), body.orderId), 201);
+  ok(res, await createCheckoutSession((req as any).user!._id.toHexString(), body.orderId), 201);
 });
 
 paymentsRouter.post("/verify", validate({ body: verifyInput }), async (req, res) => {
@@ -30,7 +30,7 @@ paymentsRouter.post("/verify", validate({ body: verifyInput }), async (req, res)
 
 paymentsRouter.get("/mine", async (req, res) => {
   const side = req.query.side === "seller" ? "seller" : "buyer";
-  ok(res, await listMyPayments(req.user!._id.toHexString(), side));
+  ok(res, await listMyPayments((req as any).user!._id.toHexString(), side));
 });
 
 /** Raw-body Stripe webhook — mounted BEFORE express.json in app.ts. */
@@ -68,3 +68,4 @@ export async function stripeWebhookHandler(req: Request, res: Response): Promise
   }
   res.json({ received: true });
 }
+

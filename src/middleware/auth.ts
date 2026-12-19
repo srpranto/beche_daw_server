@@ -7,6 +7,8 @@ import { collections, type Role, type UserDoc } from "../db/collections.js";
 import { forbidden, unauthorized } from "../lib/app-error.js";
 import { isObjectId } from "../lib/ids.js";
 
+type AuthedRequest = Request & { user?: UserDoc };
+
 // BetterAuth's JWT plugin exposes /api/auth/jwks; keys are cached by jose and
 // refetched automatically when an unknown kid appears.
 const JWKS = createRemoteJWKSet(new URL(`${env.BETTER_AUTH_URL}/api/auth/jwks`));
@@ -21,7 +23,7 @@ export async function findUserById(userId: string): Promise<UserDoc | null> {
 }
 
 /** Verify Bearer JWT via remote JWKS, then load the FRESH user doc (JWT = identity only). */
-export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+export async function requireAuth(req: AuthedRequest, _res: Response, next: NextFunction): Promise<void> {
   try {
     const header = req.headers.authorization ?? "";
     const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : "";
@@ -35,7 +37,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     const user = await findUserById(subject);
     if (!user) throw unauthorized("User no longer exists");
     if (user.isBanned) throw forbidden("ACCOUNT_BANNED", "This account has been banned");
-    req.user = user;
+    (req as any).user = user;
     next();
   } catch (err) {
     next(err);
@@ -43,17 +45,18 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
 }
 
 export function requireRole(...roles: Role[]) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
-    if (!req.user) return next(unauthorized());
-    if (!roles.includes(req.user.role)) return next(forbidden("FORBIDDEN_ROLE", "You do not have access to this resource"));
+  return (req: AuthedRequest, _res: Response, next: NextFunction): void => {
+    if (!(req as any).user) return next(unauthorized());
+    if (!roles.includes((req as any).user.role)) return next(forbidden("FORBIDDEN_ROLE", "You do not have access to this resource"));
     next();
   };
 }
 
-export function requireApprovedSeller(req: Request, _res: Response, next: NextFunction): void {
-  if (!req.user) return next(unauthorized());
-  if (req.user.role !== "seller" || req.user.sellerStatus !== "approved") {
+export function requireApprovedSeller(req: AuthedRequest, _res: Response, next: NextFunction): void {
+  if (!(req as any).user) return next(unauthorized());
+  if ((req as any).user.role !== "seller" || (req as any).user.sellerStatus !== "approved") {
     return next(forbidden("SELLER_NOT_APPROVED", "Seller account is not approved"));
   }
   next();
 }
+

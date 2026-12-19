@@ -34,7 +34,7 @@ const id = objectIdParam;
 
 // ---- Users ----
 adminRouter.get("/users", validate({ query: paginationQuery.extend({ q: z.string().optional(), role: z.string().optional() }) }), async (req, res) => {
-  ok(res, await listUsers(req.user!._id.toHexString(), req.query as never));
+  ok(res, await listUsers((req as any).user!._id.toHexString(), req.query as never));
 });
 
 adminRouter.get("/users/:id", validate({ params: id }), async (req, res) => {
@@ -44,11 +44,11 @@ adminRouter.get("/users/:id", validate({ params: id }), async (req, res) => {
 const banInput = z.object({ banned: z.boolean() });
 adminRouter.patch("/users/:id/ban", validate({ params: id, body: banInput }), async (req, res) => {
   const body = req.body as { banned: boolean };
-  ok(res, await setBan(req.user!, req.params.id as string, body.banned));
+  ok(res, await setBan((req as any).user!, req.params.id as string, body.banned));
 });
 
 adminRouter.patch("/users/:id/promote", validate({ params: id }), async (req, res) => {
-  ok(res, await promoteToSeller(req.user!, req.params.id as string));
+  ok(res, await promoteToSeller((req as any).user!, req.params.id as string));
 });
 
 // ---- Sellers ----
@@ -58,7 +58,7 @@ adminRouter.get("/sellers", validate({ query: paginationQuery.extend({ sellerSta
 
 adminRouter.patch("/sellers/:id/reject", validate({ params: id, body: rejectInput }), async (req, res) => {
   const { reason } = req.body as { reason: string };
-  ok(res, await rejectSeller(req.user!, req.params.id as string, reason));
+  ok(res, await rejectSeller((req as any).user!, req.params.id as string, reason));
 });
 
 adminRouter.get("/sellers/:id/overview", validate({ params: id }), async (req, res) => {
@@ -72,12 +72,12 @@ adminRouter.get("/applications", validate({ query: z.object({ status: z.string()
 });
 
 adminRouter.patch("/applications/:id/approve", validate({ params: id }), async (req, res) => {
-  ok(res, await reviewApplication(req.user!._id.toHexString(), req.params.id as string, "approved"));
+  ok(res, await reviewApplication((req as any).user!._id.toHexString(), req.params.id as string, "approved"));
 });
 
 adminRouter.patch("/applications/:id/reject", validate({ params: id, body: rejectInput }), async (req, res) => {
   const body = req.body as { reason: string };
-  ok(res, await reviewApplication(req.user!._id.toHexString(), req.params.id as string, "rejected", body.reason));
+  ok(res, await reviewApplication((req as any).user!._id.toHexString(), req.params.id as string, "rejected", body.reason));
 });
 
 // ---- Listings ----
@@ -160,16 +160,16 @@ adminRouter.get("/orders", validate({ query: adminOrderQuery }), async (req, res
 });
 
 adminRouter.get("/orders/:id", validate({ params: id }), async (req, res) => {
-  ok(res, await getOrderDetail(req.user!, req.params.id as string));
+  ok(res, await getOrderDetail((req as any).user!, req.params.id as string));
 });
 
 adminRouter.post("/orders/:id/refund", validate({ params: id }), async (req, res) => {
-  const order = await processAdminRefund(req.params.id as string, req.user!._id.toHexString());
+  const order = await processAdminRefund(req.params.id as string, (req as any).user!._id.toHexString());
   ok(res, { id: idString(order._id), status: order.status, paymentStatus: order.paymentStatus });
 });
 
 adminRouter.post("/orders/:id/dismiss-refund", validate({ params: id }), async (req, res) => {
-  const order = await dismissRefundRequest(req.params.id as string, req.user!._id.toHexString());
+  const order = await dismissRefundRequest(req.params.id as string, (req as any).user!._id.toHexString());
   ok(res, { id: idString(order._id), refundRequest: order.refundRequest });
 });
 
@@ -193,3 +193,4 @@ adminRouter.delete("/reviews/:id", validate({ params: id }), async (req, res) =>
   if (resDel.deletedCount === 0) throw notFound("Review not found");
   ok(res, { deleted: true });
 });
+

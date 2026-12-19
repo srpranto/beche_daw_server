@@ -46,15 +46,15 @@ const sellerListQuery = paginationQuery.extend({
 
 sellerListingsRouter.get("/", validate({ query: sellerListQuery }), async (req, res) => {
   const q = req.query as unknown as { q?: string; status?: string; page: number; limit: number };
-  ok(res, await listSellerListings(req.user!._id.toHexString(), q));
+  ok(res, await listSellerListings((req as any).user!._id.toHexString(), q));
 });
 
 sellerListingsRouter.post("/", validate({ body: listingInput }), async (req, res) => {
-  ok(res, await createListing(req.user!._id.toHexString(), req.body as never), 201);
+  ok(res, await createListing((req as any).user!._id.toHexString(), req.body as never), 201);
 });
 
 sellerListingsRouter.get("/:id", validate({ params: objectIdParam }), async (req, res) => {
-  const doc = await getOwnListing(req.user!._id.toHexString(), req.params.id as string);
+  const doc = await getOwnListing((req as any).user!._id.toHexString(), req.params.id as string);
   if (doc.deletedAt) throw notFound("Listing not found");
   ok(res, serializeListing(doc));
 });
@@ -63,13 +63,13 @@ sellerListingsRouter.patch(
   "/:id",
   validate({ params: objectIdParam, body: listingInput.partial() }),
   async (req, res) => {
-    const doc = await updateListing(req.user!._id.toHexString(), req.params.id as string, req.body as never);
+    const doc = await updateListing((req as any).user!._id.toHexString(), req.params.id as string, req.body as never);
     ok(res, serializeListing(doc));
   },
 );
 
 sellerListingsRouter.delete("/:id", validate({ params: objectIdParam }), async (req, res) => {
-  await deleteListingOwned(req.user!._id.toHexString(), req.params.id as string);
+  await deleteListingOwned((req as any).user!._id.toHexString(), req.params.id as string);
   ok(res, { deleted: true });
 });
 
@@ -121,3 +121,4 @@ export async function visibleListingOrThrow(id: string) {
 }
 
 export const adminListingId = (doc: { _id: unknown }): string => idString(doc._id);
+

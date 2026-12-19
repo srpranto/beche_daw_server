@@ -9,11 +9,12 @@ export const wishlistRouter = Router();
 wishlistRouter.use(requireAuth);
 
 wishlistRouter.get("/", async (req, res) => {
-  ok(res, await getWishlist(req.user!._id.toHexString()));
+  ok(res, await getWishlist((req as any).user!._id.toHexString()));
 });
 
 const listingIdParam = z.object({ listingId: z.string().regex(/^[a-fA-F0-9]{24}$/, "Invalid listing id") });
 
 wishlistRouter.post("/:listingId/toggle", validate({ params: listingIdParam }), async (req, res) => {
-  ok(res, await toggleWishlist(req.user!._id.toHexString(), req.params.listingId as string));
+  ok(res, await toggleWishlist((req as any).user!._id.toHexString(), req.params.listingId as string));
 });
+
