@@ -21,6 +21,7 @@ import { wishlistRouter } from "./modules/wishlist/wishlist.routes.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
   app.disable("x-powered-by");
 
   app.use(helmet());
@@ -38,6 +39,8 @@ export function createApp() {
   app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhookHandler);
 
   app.use(express.json({ limit: "1mb" }));
+
+  app.get("/", (_req, res) => { ok(res, { name: 'Bechedaw API', status: 'running' }); });
 
   app.get("/api/health", async (_req, res) => {
     const dbUp = await pingDb();
@@ -72,3 +75,6 @@ export function createApp() {
 }
 
 export const app = createApp();
+export default app;
+
+
