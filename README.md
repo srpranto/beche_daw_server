@@ -8,8 +8,8 @@ This server handles auth verification, listings, orders, payments, reviews, sell
 
 ## Live URL
 
-- Live API: adding after deployment
-- Client repo: https://github.com/srpranto/beche_daw_client
+- Live API: https://beche-daw-shahil-server.vercel.app
+- Client app: https://beche-daw-shahil-client.vercel.app`n- Client repo: https://github.com/srpranto/beche_daw_client
 
 ## Key features
 
@@ -57,3 +57,4 @@ This server handles auth verification, listings, orders, payments, reviews, sell
 1. Install dependencies: `npm install`
 2. Add your environment variables in `.env`
 3. Start dev server: `npm run dev`
+
