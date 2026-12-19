@@ -1,11 +1,7 @@
 import type { UserDoc } from "../db/collections.js";
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: UserDoc;
-    }
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: UserDoc;
   }
 }
-
-export {};
