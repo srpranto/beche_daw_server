@@ -9,10 +9,10 @@ export const reviewsRouter = Router();
 reviewsRouter.use(requireAuth);
 
 reviewsRouter.post("/", validate({ body: reviewInput }), async (req, res) => {
-  ok(res, await createReview((req as any).user!._id.toHexString(), req.body as never), 201);
+  ok(res, await createReview((req as any).user._id.toHexString(), req.body as never), 201);
 });
 
 reviewsRouter.get("/mine", async (req, res) => {
-  ok(res, await listMyReviews((req as any).user!._id.toHexString()));
+  ok(res, await listMyReviews((req as any).user._id.toHexString()));
 });
 

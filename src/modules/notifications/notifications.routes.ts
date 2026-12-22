@@ -13,7 +13,7 @@ notificationsRouter.use(requireAuth);
 
 notificationsRouter.get("/", async (req, res) => {
   const db = await getDb();
-  const userId = (req as any).user!._id.toHexString();
+  const userId = (req as any).user._id.toHexString();
   const docs = await collections(db).notifications
     .find({ userId })
     .sort({ createdAt: -1 })
@@ -26,7 +26,7 @@ notificationsRouter.get("/", async (req, res) => {
 notificationsRouter.patch("/read-all", async (req, res) => {
   const db = await getDb();
   await collections(db).notifications.updateMany(
-    { userId: (req as any).user!._id.toHexString(), isRead: false },
+    { userId: (req as any).user._id.toHexString(), isRead: false },
     { $set: { isRead: true } },
   );
   ok(res, { readAll: true });
@@ -35,7 +35,7 @@ notificationsRouter.patch("/read-all", async (req, res) => {
 notificationsRouter.patch("/:id/read", validate({ params: objectIdParam }), async (req, res) => {
   const db = await getDb();
   const updated = await collections(db).notifications.findOneAndUpdate(
-    { _id: toObjectId(req.params.id as string), userId: (req as any).user!._id.toHexString() },
+    { _id: toObjectId(req.params.id as string), userId: (req as any).user._id.toHexString() },
     { $set: { isRead: true } },
     { returnDocument: "after" },
   );

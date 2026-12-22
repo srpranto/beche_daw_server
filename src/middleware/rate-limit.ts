@@ -1,31 +1,31 @@
-import { ipKeyGenerator, rateLimit } from "express-rate-limit";
-import type { Request } from "express";
+import type { Request, Response } from "express";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import type { UserDoc } from "../db/collections.js";
 
 type AuthedRequest = Request & { user?: UserDoc };
 
 export const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 300,
-  standardHeaders: "draft-8",
+  limit: 400,
+  standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { success: false, error: { code: "RATE_LIMITED", message: "Too many requests, please try again later" } },
+  message: { success: false, error: { code: "RATE_LIMITED", message: "Too many requests, slow down." } },
 });
 
-/** Per-user AI limiter (keyed by user id when authenticated, else IP). */
 export const aiLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  limit: 30,
-  standardHeaders: "draft-8",
+  windowMs: 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-7",
   legacyHeaders: false,
-  keyGenerator: (req) => (req as AuthedRequest).user?._id.toHexString() ?? ipKeyGenerator(req.ip ?? "anonymous"),
-  message: { success: false, error: { code: "RATE_LIMITED", message: "AI request limit reached (30/hour). Please try again later." } },
+  // Auth-aware key: prefer verified user id, fall back to a normalized IP key.
+  keyGenerator: (req: Request, _res: Response) => (req as AuthedRequest).user?._id.toHexString() ?? ipKeyGenerator(req.ip ?? ""),
+  message: { success: false, error: { code: "RATE_LIMITED", message: "Too many AI requests, try again shortly." } },
 });
 
 export const paymentLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 60,
-  standardHeaders: "draft-8",
+  standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { success: false, error: { code: "RATE_LIMITED", message: "Too many payment attempts, please try again later." } },
 });

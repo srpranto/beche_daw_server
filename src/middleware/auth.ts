@@ -37,7 +37,7 @@ export async function requireAuth(req: AuthedRequest, _res: Response, next: Next
     const user = await findUserById(subject);
     if (!user) throw unauthorized("User no longer exists");
     if (user.isBanned) throw forbidden("ACCOUNT_BANNED", "This account has been banned");
-    (req as any).user = user;
+    req.user = user;
     next();
   } catch (err) {
     next(err);
@@ -46,17 +46,18 @@ export async function requireAuth(req: AuthedRequest, _res: Response, next: Next
 
 export function requireRole(...roles: Role[]) {
   return (req: AuthedRequest, _res: Response, next: NextFunction): void => {
-    if (!(req as any).user) return next(unauthorized());
-    if (!roles.includes((req as any).user.role)) return next(forbidden("FORBIDDEN_ROLE", "You do not have access to this resource"));
+    const user = req.user;
+    if (!user) return next(unauthorized());
+    if (!roles.includes(user.role)) return next(forbidden("FORBIDDEN_ROLE", "You do not have access to this resource"));
     next();
   };
 }
 
 export function requireApprovedSeller(req: AuthedRequest, _res: Response, next: NextFunction): void {
-  if (!(req as any).user) return next(unauthorized());
-  if ((req as any).user.role !== "seller" || (req as any).user.sellerStatus !== "approved") {
+  const user = req.user;
+  if (!user) return next(unauthorized());
+  if (user.role !== "seller" || user.sellerStatus !== "approved") {
     return next(forbidden("SELLER_NOT_APPROVED", "Seller account is not approved"));
   }
   next();
 }
-
