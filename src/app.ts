@@ -21,13 +21,14 @@ import { wishlistRouter } from "./modules/wishlist/wishlist.routes.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
   app.disable("x-powered-by");
 
   app.use(helmet());
   app.use(
     cors({
       origin: [env.CLIENT_URL, "http://localhost:3000"],
-      credentials: false, // Bearer tokens only — no cross-domain cookies.
+      credentials: false, // Bearer tokens only - no cross-domain cookies.
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
@@ -38,6 +39,10 @@ export function createApp() {
   app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhookHandler);
 
   app.use(express.json({ limit: "1mb" }));
+
+  app.get("/", (_req, res) => {
+    ok(res, { name: "Bechedaw API", status: "running" });
+  });
 
   app.get("/api/health", async (_req, res) => {
     const dbUp = await pingDb();
@@ -72,3 +77,4 @@ export function createApp() {
 }
 
 export const app = createApp();
+export default app;
