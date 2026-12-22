@@ -1,28 +1,27 @@
-# beche_daw_server
+# Bechedaw.com API (beche_daw_server)
 
-Backend API for Bechedaw, a community marketplace for pre-owned goods in Bangladesh.
+> The backend that powers Bechedaw — a trusted pre-owned marketplace for Bangladesh.
 
-## Purpose
+This server handles the behind-the-scenes work: checking who you are, serving listings, managing orders and payments, and supporting the buyer, seller, and admin flows.
 
-This server handles auth verification, listings, orders, payments, reviews, seller applications, notifications, and the AI shopping assistant for the Bechedaw app.
-
-## Live URL
+## Live links
 
 - Live API: https://beche-daw-shahil-server.vercel.app
-- Client app: https://beche-daw-shahil-client.vercel.app`n- Client repo: https://github.com/srpranto/beche_daw_client
+- Health check: https://beche-daw-shahil-server.vercel.app/api/health
+- Client app: https://beche-daw-shahil-client.vercel.app
+- Client repo: https://github.com/srpranto/beche_daw_client
 
 ## Key features
 
-- JWT auth verification with Better Auth JWKS
-- Role-based access for admin, seller, and buyer
-- Listing browse API with search, filters, sorting, and pagination
-- Seller application and admin approval flow
-- Order flow with status updates
-- Stripe Checkout, payment verification, and webhook handling
+- Better Auth JWT/JWKS verification with role-based access (admin, seller, buyer)
+- Listings API with search, filters, sorting, and pagination
+- Seller application and admin review flow
+- Orders with status updates
+- Stripe Checkout, payment confirmation, and webhook handling
 - Reviews, wishlist, and notifications
-- Admin dashboard analytics and management endpoints
+- Admin endpoints for users, sellers, listings, categories, orders, transactions, and stats
 - PDF receipt generation
-- AI shopping assistant endpoint
+- AI shopping assistant endpoint (Gemini)
 
 ## Test credentials
 
@@ -34,27 +33,12 @@ This server handles auth verification, listings, orders, payments, reviews, sell
 
 ## npm packages used
 
-- express
-- cors
-- helmet
-- express-rate-limit
-- mongodb
-- jose
-- zod
-- stripe
-- @google/genai
-- pdfkit
-- resend
-- typescript
-- tsx
-- @types/node
-- @types/express
-- @types/cors
-- @types/pdfkit
-
-## Run locally
-
-1. Install dependencies: `npm install`
-2. Add your environment variables in `.env`
-3. Start dev server: `npm run dev`
-
+- `express`, `cors`, `helmet`, `express-rate-limit`
+- `mongodb`, `jose`
+- `zod`
+- `stripe`
+- `@google/genai`
+- `pdfkit`, `resend`
+- `typescript`, `tsx`
+- `@types/node`, `@types/express`, `@types/cors`, `@types/pdfkit`
+- `mongodb-memory-server` (dev)
